@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ALine | Анализатор маркетплейсов</title>
+  <meta name="description" content="Оценивайте нишу, спрос, рентабельность и конкурентов на Wildberries, Ozon и Яндекс Маркете перед закупкой.">
+  <meta name="theme-color" content="#eef5f9">
+  <link rel="icon" type="image/svg+xml" href="aline_easy.svg">
+  <script>
+    /* Тема и режим «лёгкой» анимации применяются до первой отрисовки, чтобы не было вспышки */
+    (function () {
+      var d = document.documentElement, t;
+      try { t = localStorage.getItem('theme') } catch (e) {}
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      d.dataset.theme = t;
+      d.classList.add('js');
+      var c = navigator.connection;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || (c && c.saveData) || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 2) d.classList.add('lite');
+      var m = document.querySelector('meta[name=theme-color]');
+      if (m && t === 'dark') m.content = '#051427';
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 6 20 17H4z"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 18 4 7h16z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M17.94 17.94A10.4 10.4 0 0 1 12 19c-6.4 0-10-7-10-7a18 18 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24M2 2l20 20"/></symbol>
+  </svg>
+
+  <header id="hd">
+    <div class="container nav">
+      <a href="#" class="logo" id="logo" aria-label="ALine — Analysis Line">
+        <span class="logo-mark"><img src="aline_logo.svg" alt="" width="46" height="41" decoding="async"></span>
+        <span class="wm" aria-hidden="true"><span class="wm-a" id="wmA">A</span><span class="wm-ext" id="wmExt"><span style="--i:0">n</span><span style="--i:1">a</span><span style="--i:2">l</span><span style="--i:3">y</span><span style="--i:4">s</span><span style="--i:5">i</span><span style="--i:6">s</span><span style="--i:7"> </span></span><span class="wm-line">Line</span></span>
+      </a>
+
+      <nav class="nav-links" id="menu" aria-label="Основное меню">
+        <a href="#features">Возможности</a>
+        <a href="#steps">Как это работает</a>
+        <div class="auth" role="group" aria-label="Вход и регистрация">
+          <span class="auth-water" aria-hidden="true">
+            <span class="wv">
+              <svg class="wv-in wv-a" viewBox="0 0 44 300" width="44" height="300"><path style="fill:var(--auth-m)" d="M18 0Q27 15 18 30T18 60T18 90T18 120T18 150T18 180T18 210T18 240T18 270T18 300H44V0Z"/></svg>
+              <svg class="wv-in wv-b" viewBox="0 0 44 300" width="44" height="300"><path style="fill:var(--auth-r)" d="M22 0Q27 7.5 22 15T22 30T22 45T22 60T22 75T22 90T22 105T22 120T22 135T22 150T22 165T22 180T22 195T22 210T22 225T22 240T22 255T22 270T22 285T22 300H44V0Z"/></svg>
+            </span>
+          </span>
+          <button type="button" class="auth-btn auth-reg" data-auth="register"><span>Регистрация</span></button>
+          <button type="button" class="auth-btn auth-in" data-auth="login"><span>Войти</span></button>
+        </div>
+        <button type="button" class="btn btn-primary auth-one" data-auth="login">Авторизация</button>
+      </nav>
+
+      <div class="nav-tools">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Сменить тему" aria-pressed="false">
+          <svg class="ic t-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+          <svg class="ic t-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+        </button>
+        <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="menu">
+          <svg class="ic m-menu" aria-hidden="true"><use href="#i-menu"/></svg>
+          <svg class="ic m-x" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <h1>Анализ товаров <span class="hl">за считанные секунды</span></h1>
+            <p class="lead">Оценивайте нишу, спрос, рентабельность и конкурентов на маркетплейсах. Принимайте верные решения перед закупкой.</p>
+            <form class="hero-form" id="heroForm" novalidate>
+              <input class="field" id="heroInput" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Вставьте ссылку на товар" aria-label="Ссылка на товар или артикул" aria-describedby="heroErr">
+              <button class="btn btn-primary js-go" type="submit"><span class="spin" aria-hidden="true"></span><span class="lbl">Анализировать</span></button>
+            </form>
+            <p class="err" id="heroErr" role="alert"></p>
+          </div>
+
+          <div class="hero-visual" id="heroVisual">
+            <div class="mockup" aria-hidden="true">
+              <div class="mockup-header">
+                <div class="dot r"></div>
+                <div class="dot y"></div>
+                <div class="dot g"></div>
+                <span class="mockup-name" id="dName">Беспроводные наушники</span>
+              </div>
+              <div class="mockup-content">
+                <div class="mockup-row">
+                  <span class="mockup-label">Себестоимость</span>
+                  <span class="mockup-value" id="dCost">1 250 ₽</span>
+                </div>
+                <div class="mockup-row">
+                  <span class="mockup-label">Цена продажи</span>
+                  <span class="mockup-value" id="dPrice">2 990 ₽</span>
+                </div>
+                <div class="mockup-row">
+                  <span class="mockup-label">Чистая прибыль</span>
+                  <span class="mockup-value pos" id="dProfit">+1 142 ₽</span>
+                </div>
+                <div class="mockup-row">
+                  <div style="flex:1">
+                    <div style="display:flex;justify-content:space-between">
+                      <span class="mockup-label">Оценка спроса</span>
+                      <span class="mockup-value" id="dDemand">85/100</span>
+                    </div>
+                    <div class="meter"><i id="dMeter"></i></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="analyzer" id="analyzer">
+      <div class="container">
+        <div class="section-header rv">
+          <h2>Глубокий анализ товара</h2>
+          <p>Загрузите карточку товара и получите полный финансовый и рыночный отчёт.</p>
+        </div>
+
+        <div class="analyzer-card">
+          <div class="analyzer-form">
+            <form id="analyzeForm" novalidate>
+              <label class="form-label" for="productUrl">Ссылка на товар или артикул</label>
+              <div class="input-group">
+                <input class="field" id="productUrl" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://www.wildberries.ru/catalog/… или артикул" aria-describedby="formErr">
+                <button class="btn btn-primary js-go" type="submit"><span class="spin" aria-hidden="true"></span><span class="lbl">Анализировать</span></button>
+              </div>
+              <p class="err" id="formErr" role="alert"></p>
+              <div class="platform-hint"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Поддерживаются Wildberries, Ozon, Яндекс Маркет</div>
+            </form>
+          </div>
+
+          <div class="results" id="results" aria-live="polite">
+            <div class="results-grid">
+              <div class="stat-card primary">
+                <div class="stat-label">Цена продажи</div>
+                <div class="stat-value" id="statPrice">—</div>
+                <div class="stat-trend trend-neutral">Базовая</div>
+              </div>
+              <div class="stat-card success">
+                <div class="stat-label">Прогноз продаж / мес.</div>
+                <div class="stat-value" id="statSales">—</div>
+                <div class="stat-trend trend-up" id="tSales"></div>
+              </div>
+              <div class="stat-card success">
+                <div class="stat-label">Ожидаемая выручка</div>
+                <div class="stat-value" id="statRevenue">—</div>
+                <div class="stat-trend trend-up" id="tRevenue"></div>
+              </div>
+              <div class="stat-card warning">
+                <div class="stat-label">Рейтинг товара</div>
+                <div class="stat-value"><span id="statRating">—</span><svg class="ic ic-fill star" aria-label="звёзд"><use href="#i-star"/></svg></div>
+                <div class="stat-trend trend-neutral" id="tRating"></div>
+              </div>
+              <div class="stat-card danger" id="cCard">
+                <div class="stat-label">Конкуренция в нише</div>
+                <div class="stat-value" id="statCompetition">—</div>
+                <div class="stat-trend trend-down" id="tComp"></div>
+              </div>
+              <div class="stat-card primary">
+                <div class="stat-label">Оценка рентабельности</div>
+                <div class="stat-value" id="statMargin">—</div>
+                <div class="stat-trend trend-up" id="tMargin"></div>
+              </div>
+            </div>
+
+            <div class="chart-section">
+              <div class="chart-title"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>Динамика продаж (последние 30 дней)</div>
+              <div class="chart-box" id="chartBox">
+                <svg id="lineChart" role="img" aria-label="График продаж за 30 дней"></svg>
+                <div class="tip" id="tip"></div>
+              </div>
+            </div>
+
+            <div class="reco">
+              <b>Рекомендация:</b>
+              <p id="recommendation">Товар имеет хороший потенциал. Рекомендуем тестовую партию с учётом высокой конкуренции.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features" id="features">
+      <div class="container">
+        <div class="section-header rv">
+          <h2>Возможности анализатора</h2>
+          <p>Всё необходимое для принятия решения о закупке в одном инструменте</p>
+        </div>
+        <div class="features-grid">
+          <div class="feature-card rv">
+            <div class="feature-icon"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg></div>
+            <h3>Финансовый расчёт</h3>
+            <p>Себестоимость, комиссии маркетплейса, логистика, налоги и чистая прибыль.</p>
+          </div>
+          <div class="feature-card rv">
+            <div class="feature-icon"><svg class="ic" aria-hidden="true"><use href="#i-trend"/></svg></div>
+            <h3>Прогноз спроса</h3>
+            <p>Оцените потенциальные продажи на основе истории запросов и трендов ниши.</p>
+          </div>
+          <div class="feature-card rv">
+            <div class="feature-icon"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg></div>
+            <h3>Анализ конкурентов</h3>
+            <p>Сравните цены, рейтинги и ассортимент конкурирующих продавцов в вашей категории.</p>
+          </div>
+          <div class="feature-card rv">
+            <div class="feature-icon"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></div>
+            <h3>Рейтинг и отзывы</h3>
+            <p>Отслеживайте динамику оценок товара и настроения покупателей.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tg-bot">
+      <div class="container rv">
+        <div class="tg-head"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg><span>Telegram бот</span></div>
+        <h2>Будьте в курсе изменений цен</h2>
+        <p>Подключите нашего ТГ бота, и он мгновенно оповестит вас о падении или росте цены на интересующие товары, чтобы вы не пропустили выгодную закупку.</p>
+        <a href="https://t.me/your_bot" class="btn btn-primary" target="_blank" rel="noopener">Перейти к боту</a>
+      </div>
+    </section>
+
+    <section class="steps" id="steps">
+      <div class="container">
+        <div class="section-header rv">
+          <h2>Как это работает</h2>
+          <p>Три простых шага к выгодному товару</p>
+        </div>
+        <div class="steps-grid">
+          <div class="step rv">
+            <div class="step-number">1</div>
+            <h3>Вставьте ссылку</h3>
+            <p>Добавьте ссылку на товар или укажите артикул с маркетплейса.</p>
+          </div>
+          <div class="step rv">
+            <div class="step-number">2</div>
+            <h3>Получите отчёт</h3>
+            <p>Система соберёт данные о цене, продажах, конкурентах и рентабельности.</p>
+          </div>
+          <div class="step rv">
+            <div class="step-number">3</div>
+            <h3>Примите решение</h3>
+            <p>Закупайте товар с уверенностью или найдите более выгодную нишу.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="#" class="logo" aria-label="ALine"><span class="logo-mark"><img src="aline_logo.svg" alt="" width="46" height="41" loading="lazy" decoding="async"></span><span class="wm" aria-hidden="true"><span class="wm-a">A</span>Line</span></a>
+          <p>Инструмент для анализа товаров на маркетплейсах. Принимайте верные решения о закупке.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Продукт</h4>
+          <ul>
+            <li><a href="#">Анализ ниш</a></li>
+            <li><a href="#">Прогноз продаж</a></li>
+            <li><a href="#">Конкуренты</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Компания</h4>
+          <ul>
+            <li><a href="#">О нас</a></li>
+            <li><a href="#">Блог</a></li>
+            <li><a href="#">Контакты</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Правовое</h4>
+          <ul>
+            <li><a href="#">Политика конфиденциальности</a></li>
+            <li><a href="#">Условия использования</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 ALine. Все права защищены.</span>
+        <span>Демо-версия</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="modal" id="authModal" aria-hidden="true">
+    <div class="dlg" role="dialog" aria-modal="true" aria-label="Вход и регистрация">
+      <div class="dlg-head">
+        <div class="tabs" role="tablist" id="tabs">
+          <button class="tab" role="tab" id="tab-login" aria-controls="pane-login" aria-selected="true" data-tab="login" type="button">Войти</button>
+          <button class="tab" role="tab" id="tab-register" aria-controls="pane-register" aria-selected="false" data-tab="register" type="button">Зарегистрироваться</button>
+          <span class="tab-ind" id="tabInd"></span>
+        </div>
+        <button class="icon-btn" id="authClose" type="button" aria-label="Закрыть"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+
+      <div class="dlg-body">
+        <div class="panes" id="panes">
+          <form class="pane active" id="pane-login" role="tabpanel" aria-labelledby="tab-login" data-kind="login" novalidate>
+            <div class="fld">
+              <label for="lg-login">Логин</label>
+              <input class="field" id="lg-login" name="login" type="text" autocomplete="username" autocapitalize="off" spellcheck="false">
+              <p class="fld-err"></p>
+            </div>
+            <div class="fld">
+              <label for="lg-pass">Пароль</label>
+              <div class="pw">
+                <input class="field" id="lg-pass" name="password" type="password" autocomplete="current-password">
+                <button class="pw-btn" type="button" aria-label="Показать пароль" aria-pressed="false">
+                  <svg class="ic on" aria-hidden="true"><use href="#i-eye"/></svg>
+                  <svg class="ic off" aria-hidden="true"><use href="#i-eyeoff"/></svg>
+                </button>
+              </div>
+              <p class="fld-err"></p>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit"><span class="spin" aria-hidden="true"></span><span class="lbl">Войти</span></button>
+            <p class="swap">Нет аккаунта? <button class="link" type="button" data-tab="register">Зарегистрируйтесь</button></p>
+          </form>
+
+          <form class="pane" id="pane-register" role="tabpanel" aria-labelledby="tab-register" data-kind="register" novalidate>
+            <div class="fld">
+              <label for="rg-name">Имя</label>
+              <input class="field" id="rg-name" name="firstname" type="text" autocomplete="given-name" autocapitalize="off" spellcheck="false">
+              <p class="fld-err"></p>
+            </div>
+            <div class="fld">
+              <label for="rg-login">Логин</label>
+              <input class="field" id="rg-login" name="login" type="text" autocomplete="username" autocapitalize="off" spellcheck="false">
+              <p class="fld-err"></p>
+            </div>
+            <div class="fld">
+              <label for="rg-pass">Пароль</label>
+              <div class="pw">
+                <input class="field" id="rg-pass" name="password" type="password" autocomplete="new-password">
+                <button class="pw-btn" type="button" aria-label="Показать пароль" aria-pressed="false">
+                  <svg class="ic on" aria-hidden="true"><use href="#i-eye"/></svg>
+                  <svg class="ic off" aria-hidden="true"><use href="#i-eyeoff"/></svg>
+                </button>
+              </div>
+              <p class="fld-err"></p>
+            </div>
+            <div class="fld">
+              <label for="rg-pass2">Повторить пароль</label>
+              <div class="pw">
+                <input class="field" id="rg-pass2" name="password2" type="password" autocomplete="new-password">
+                <button class="pw-btn" type="button" aria-label="Показать пароль" aria-pressed="false">
+                  <svg class="ic on" aria-hidden="true"><use href="#i-eye"/></svg>
+                  <svg class="ic off" aria-hidden="true"><use href="#i-eyeoff"/></svg>
+                </button>
+              </div>
+              <p class="fld-err"></p>
+            </div>
+            <div class="fld">
+              <label for="rg-mail">Почта <span class="opt">необязательно</span></label>
+              <input class="field" id="rg-mail" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false">
+              <p class="fld-err"></p>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit"><span class="spin" aria-hidden="true"></span><span class="lbl">Создать аккаунт</span></button>
+            <p class="swap">Уже были у нас? <button class="link" type="button" data-tab="login">Войти</button></p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 900"
+     width="1024" height="900">
+
+  <title>ALine Logo</title>
+
+  <defs>
+    <linearGradient id="bars" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#00B9E8"/>
+      <stop offset="100%" stop-color="#00D5B8"/>
+    </linearGradient>
+
+    <linearGradient id="green" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#12DFA0"/>
+      <stop offset="100%" stop-color="#3BEA69"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Price tag -->
+  <path d="M500 100 H620
+           Q650 100 650 130
+           V245 L710 305
+           Q735 330 710 355
+           L550 515
+           Q525 540 500 515
+           L300 315
+           Q275 290 300 265
+           L465 130
+           Q480 100 500 100 Z"
+        fill="#06244A"/>
+
+  <circle cx="545" cy="170" r="19" fill="white"/>
+
+  <!-- Analytics bars -->
+  <rect x="375" y="350" width="70" height="145"
+        rx="12" fill="#00BFE8"/>
+
+  <rect x="465" y="290" width="70" height="205"
+        rx="12" fill="url(#bars)"/>
+
+  <rect x="555" y="225" width="70" height="270"
+        rx="12" fill="url(#green)"/>
+
+  <!-- Magnifying glass -->
+  <circle cx="625" cy="340" r="100" fill="#06244A"/>
+
+  <circle cx="625" cy="340" r="78"
+          fill="none" stroke="#FFFFFF" stroke-width="12"/>
+
+  <path d="M695 410 L755 470"
+        fill="none"
+        stroke="#06244A"
+        stroke-width="36"
+        stroke-linecap="round"/>
+
+  <path d="M625 262
+           A78 78 0 0 0 625 418 Z"
+        fill="url(#green)"/>
+
+  <!-- ALine wordmark -->
+  <g fill="#06244A"
+     font-family="Arial, Helvetica, sans-serif"
+     font-size="174"
+     font-weight="bold">
+
+    <text x="250" y="770">A</text>
+    <text x="380" y="770">L</text>
+    <text x="555" y="770">n</text>
+    <text x="680" y="770">e</text>
+  </g>
+
+  <!-- Letter i -->
+  <rect x="505" y="650"
+        width="30" height="120"
+        fill="#06244A"/>
+
+  <!-- Green dot centered above i -->
+  <circle cx="520" cy="620" r="19"
+          fill="url(#green)"/>
+
+</svg>

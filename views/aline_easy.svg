@@ -1,0 +1,34 @@
+
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 300 240"
+     width="300"
+     height="240">
+
+  <defs>
+    <linearGradient id="bar1" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#00B9E8"/>
+      <stop offset="100%" stop-color="#00D5E0"/>
+    </linearGradient>
+
+    <linearGradient id="bar2" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#00C9C0"/>
+      <stop offset="100%" stop-color="#00E0A5"/>
+    </linearGradient>
+
+    <linearGradient id="bar3" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#12DFA0"/>
+      <stop offset="100%" stop-color="#3BEA69"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Three analytics bars -->
+  <rect x="20" y="115" width="70" height="105"
+        rx="12" fill="url(#bar1)"/>
+
+  <rect x="115" y="65" width="70" height="155"
+        rx="12" fill="url(#bar2)"/>
+
+  <rect x="210" y="10" width="70" height="210"
+        rx="12" fill="url(#bar3)"/>
+
+</svg>

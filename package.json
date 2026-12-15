@@ -1,0 +1,20 @@
+{
+  "name": "analysis-line",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/gostik01-14/AnalysisLine-ALine#readme",
+  "bugs": {
+    "url": "https://github.com/gostik01-14/AnalysisLine-ALine/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gostik01-14/AnalysisLine-ALine.git"
+  },
+  "license": "ISC",
+  "author": "Gostik01_14",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}
